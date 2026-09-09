@@ -3,6 +3,7 @@ import sys
 import threading
 import asyncio
 import subprocess
+import webbrowser
 from datetime import datetime, timezone, timedelta
 from typing import List, Dict, Any, Optional, Set
 import customtkinter as ctk
@@ -94,7 +95,7 @@ class TelegramCleanerGUI(ctk.CTk):
         )
         self.btn_refresh_auth.grid(row=0, column=2, padx=15, pady=12)
 
-        # Main Tabview (5 Tabs)
+        # Main Tabview (6 Tabs)
         self.tabview = ctk.CTkTabview(self)
         self.tabview.grid(row=1, column=0, sticky="nsew", padx=15, pady=(0, 15))
 
@@ -103,12 +104,14 @@ class TelegramCleanerGUI(ctk.CTk):
         self.tab_scheduler = self.tabview.add("⏰ Penjadwal Otomatis")
         self.tab_inactive = self.tabview.add("🚪 Auto-Leave Pasif")
         self.tab_account = self.tabview.add("👥 Multi-Akun & Pengaturan")
+        self.tab_tutorial = self.tabview.add("📖 Panduan & Tutorial")
 
         self._setup_cleaner_tab()
         self._setup_backup_tab()
         self._setup_scheduler_tab()
         self._setup_inactive_tab()
         self._setup_account_tab()
+        self._setup_tutorial_tab()
 
     # =========================================================================
     # TAB 1: PEMBERSIH PESAN (DATE RANGE, MEDIA, MULTI-CHAT, BACKUP, REGEX)
@@ -498,6 +501,108 @@ class TelegramCleanerGUI(ctk.CTk):
         self.entry_api_hash.grid(row=2, column=1, padx=15, pady=5, sticky="ew")
 
         ctk.CTkButton(set_frame, text="💾 Simpan Kredensial", command=self._save_credentials).grid(row=3, column=1, padx=15, pady=15, sticky="e")
+
+    # =========================================================================
+    # TAB 6: PANDUAN & TUTORIAL LENGKAP PENGGUNAAN
+    # =========================================================================
+    def _setup_tutorial_tab(self):
+        tab = self.tab_tutorial
+        tab.grid_columnconfigure(0, weight=1)
+        tab.grid_rowconfigure(0, weight=1)
+
+        scroll = ctk.CTkScrollableFrame(tab, label_text="📖 Panduan Lengkap Penggunaan Telegram Cleaner Pro")
+        scroll.grid(row=0, column=0, sticky="nsew", padx=15, pady=15)
+        scroll.grid_columnconfigure(0, weight=1)
+
+        # Header Card
+        hdr_card = ctk.CTkFrame(scroll, fg_color="#1E293B")
+        hdr_card.pack(fill="x", padx=10, pady=5)
+        ctk.CTkLabel(hdr_card, text="🚀 Selamat Datang di Telegram Cleaner Pro!", font=ctk.CTkFont(size=16, weight="bold"), text_color="#38BDF8").pack(anchor="w", padx=15, pady=(10, 2))
+        ctk.CTkLabel(hdr_card, text="Aplikasi ini membantu Anda membersihkan riwayat pesan, memoderasi teks terlarang, backup chat, dan auto-leave grup tidak aktif secara massal.", wraplength=780, justify="left").pack(anchor="w", padx=15, pady=(0, 10))
+
+        # Bab 1: API Telegram
+        c1 = ctk.CTkFrame(scroll)
+        c1.pack(fill="x", padx=10, pady=6)
+        ctk.CTkLabel(c1, text="🔑 Bab 1: Mendapatkan API ID & API Hash (Hanya 1 Kali di Awal)", font=ctk.CTkFont(size=14, weight="bold"), text_color="#FBBF24").pack(anchor="w", padx=15, pady=(10, 5))
+        
+        t1 = (
+            "Telegram mewajibkan kunci API resmi untuk mengakses riwayat obrolan:\n"
+            "1. Buka browser dan kunjungi: https://my.telegram.org\n"
+            "2. Masukkan nomor HP Telegram Anda (format internasional, contoh: +628123456789).\n"
+            "3. Masukkan kode konfirmasi yang masuk ke aplikasi Telegram Anda.\n"
+            "4. Klik menu 'API development tools'.\n"
+            "5. Isi kolom 'App title' (contoh: CleanerApp) dan 'Short name' (contoh: cleaner9821).\n"
+            "6. Pilih Platform 'Desktop', lalu klik 'Create application'.\n"
+            "7. Anda akan mendapatkan api_id (angka) dan api_hash (kombinasi huruf/angka)."
+        )
+        ctk.CTkLabel(c1, text=t1, justify="left", font=ctk.CTkFont(size=12)).pack(anchor="w", padx=15, pady=(0, 8))
+        
+        btn_open_web = ctk.CTkButton(c1, text="🌐 Buka my.telegram.org di Browser", width=220, fg_color="#1F6AA5", command=lambda: webbrowser.open("https://my.telegram.org"))
+        btn_open_web.pack(anchor="w", padx=15, pady=(0, 12))
+
+        # Bab 2: Login Akun
+        c2 = ctk.CTkFrame(scroll)
+        c2.pack(fill="x", padx=10, pady=6)
+        ctk.CTkLabel(c2, text="👥 Bab 2: Menghubungkan Akun Telegram ke Aplikasi", font=ctk.CTkFont(size=14, weight="bold"), text_color="#34D399").pack(anchor="w", padx=15, pady=(10, 5))
+        t2 = (
+            "1. Buka Tab '👥 Multi-Akun & Pengaturan' di aplikasi ini.\n"
+            "2. Masukkan api_id dan api_hash Anda, lalu klik '💾 Simpan Kredensial'.\n"
+            "3. Klik tombol '➕ Tambah Akun Baru'.\n"
+            "4. Masukkan nomor HP Anda (contoh: 08123456789 atau +628123456789) -> Klik 'Kirim Kode OTP'.\n"
+            "5. Cek kode OTP yang masuk di aplikasi Telegram Anda -> Ketik kode -> Klik 'Verifikasi & Simpan'.\n"
+            "6. Status di pojok kanan atas akan berubah menjadi '🟢 Terhubung: [Nama Anda]'."
+        )
+        ctk.CTkLabel(c2, text=t2, justify="left", font=ctk.CTkFont(size=12)).pack(anchor="w", padx=15, pady=(0, 12))
+
+        # Bab 3: Pembersih Pesan
+        c3 = ctk.CTkFrame(scroll)
+        c3.pack(fill="x", padx=10, pady=6)
+        ctk.CTkLabel(c3, text="🧹 Bab 3: Cara Membersihkan Pesan Massal", font=ctk.CTkFont(size=14, weight="bold"), text_color="#60A5FA").pack(anchor="w", padx=15, pady=(10, 5))
+        t3 = (
+            "1. Buka Tab '🧹 Pembersih Pesan'.\n"
+            "2. Pilih obrolan dari daftar sebelah kiri (atau aktifkan sakelar 'Multi-Chat' untuk memilih banyak grup sekaligus).\n"
+            "3. Atur filter pembersihan:\n"
+            "   - Pengirim: Pilih 'Hanya Pesan Saya Sendiri' (Aman & disarankan).\n"
+            "   - Rentang Tanggal: Gunakan tombol preset cepat (seperti '2023 - Mar 2025') atau ketik tanggal manual.\n"
+            "   - Filter Media: Centang jenis konten yang ingin dihapus (Foto, Video, Voice, Dokumen, Link, dll).\n"
+            "   - Kamus Kata: Centang opsi 'Gunakan Kamus Kata' untuk menyaring 130+ kata makian, pornografi, atau spam.\n"
+            "4. Klik tombol '🔍 Simulasi (Dry Run)' untuk tes hitung pesan tanpa menghapus.\n"
+            "5. Klik tombol '🗑️ Hapus Pesan' untuk eksekusi penghapusan permanen."
+        )
+        ctk.CTkLabel(c3, text=t3, justify="left", font=ctk.CTkFont(size=12)).pack(anchor="w", padx=15, pady=(0, 12))
+
+        # Bab 4: Kamus Kata
+        c4 = ctk.CTkFrame(scroll)
+        c4.pack(fill="x", padx=10, pady=6)
+        ctk.CTkLabel(c4, text="📚 Bab 4: Menambah / Mengedit Kamus Kata (Wordlist)", font=ctk.CTkFont(size=14, weight="bold"), text_color="#C084FC").pack(anchor="w", padx=15, pady=(10, 5))
+        t4 = (
+            "1. Klik tombol '✏️ Edit Kamus' di Tab Pembersih Pesan.\n"
+            "2. File 'keywords.txt' akan otomatis terbuka di Notepad.\n"
+            "3. Tambahkan kata kunci baru (1 kata per baris), lalu simpan file (Ctrl + S).\n"
+            "4. Klik tombol '🔄 Refresh' di aplikasi untuk memuat kata-kata baru."
+        )
+        ctk.CTkLabel(c4, text=t4, justify="left", font=ctk.CTkFont(size=12)).pack(anchor="w", padx=15, pady=(0, 12))
+
+        # Bab 5: Backup & Auto-Leave
+        c5 = ctk.CTkFrame(scroll)
+        c5.pack(fill="x", padx=10, pady=6)
+        ctk.CTkLabel(c5, text="📦 Bab 5: Backup Chat & Keluar Grup Pasif", font=ctk.CTkFont(size=14, weight="bold"), text_color="#F472B6").pack(anchor="w", padx=15, pady=(10, 5))
+        t5 = (
+            "- Backup Otomatis: Centang '💾 Cadangkan ke JSON sebelum dihapus' agar riwayat pesan aman terarsip di folder backups/.\n"
+            "- Ekspor Mandiri: Buka Tab '📦 Backup & Ekspor' untuk mencadangkan seluruh chat ke JSON/TXT kapan saja.\n"
+            "- Auto-Leave Grup Mati: Buka Tab '🚪 Auto-Leave Pasif' -> Klik 'Pindai Grup Mati' -> Centang grup yang ingin ditinggalkan -> Klik 'Keluar dari Obrolan Terpilih'."
+        )
+        ctk.CTkLabel(c5, text=t5, justify="left", font=ctk.CTkFont(size=12)).pack(anchor="w", padx=15, pady=(0, 12))
+
+        # Bab 6: Privasi & Keamanan
+        c6 = ctk.CTkFrame(scroll, fg_color="#1F2937")
+        c6.pack(fill="x", padx=10, pady=(6, 15))
+        ctk.CTkLabel(c6, text="🔒 Keamanan & Privasi Akun", font=ctk.CTkFont(size=14, weight="bold"), text_color="#E2E8F0").pack(anchor="w", padx=15, pady=(10, 5))
+        t6 = (
+            "Kredensial (api_id/api_hash) dan file sesi login (.session) Anda tersimpan 100% secara lokal di komputer ini.\n"
+            "Aplikasi tidak pernah mengirim data login ke server pihak ketiga mana pun."
+        )
+        ctk.CTkLabel(c6, text=t6, justify="left", font=ctk.CTkFont(size=12)).pack(anchor="w", padx=15, pady=(0, 12))
 
     # =========================================================================
     # PRESETS & FILTERS LOGIC
