@@ -1,0 +1,15 @@
+# Secrets & Sesi Login Pribadi
+.env
+*.session
+*.session-journal
+
+# Python Cache & Build Artifacts
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+
+# User Data & Backups
+backups/
+*.log

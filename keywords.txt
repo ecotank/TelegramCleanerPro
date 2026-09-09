@@ -1,0 +1,151 @@
+# ========================================================
+# KAMUS KATA FILTER TELEGRAM CLEANER (MODERASI KONTEN)
+# ========================================================
+# Digunakan untuk mendeteksi & membersihkan pesan.
+# Berisi kata lengkap, singkatan, akronim, dan variasi penulisan (leetspeak).
+# Baris berawalan '#' adalah komentar dan diabaikan.
+
+# --- 1. KONTEN DEWASA, PORNOGRAFI & PROSTITUSI ONLINE ---
+# Kata Penuh:
+bokep
+porn
+porno
+sex
+ngentot
+mesum
+bugil
+telanjang
+lendir
+colmek
+coli
+sange
+jav
+hentai
+onlyfans
+desah
+crot
+peju
+sperma
+nocan
+
+# Singkatan & Istilah Transaksional Dewasa:
+vcs
+bo
+open bo
+avail bo
+fws
+fwb
+ons
+nsfw
+pap tt
+pap tetek
+pap v
+pap bugil
+pap telanjang
+call sex
+cs
+st
+lt
+incall
+outcall
+bj
+hj
+fj
+cim
+croot
+sangean
+
+# --- 2. UJARAN KEBENCIAN, MAKIAN & KATA KASAR ---
+# Kata Penuh:
+anjing
+asu
+babi
+bangsat
+bajingan
+kontol
+memek
+pantek
+jembut
+itil
+peler
+titit
+kampang
+brengsek
+tolol
+goblok
+bego
+idiot
+autis
+cacat
+setan
+iblis
+dungu
+
+# Singkatan & Variasi Singkat (Chat Slang):
+ajg
+anj
+anji
+anjr
+anjrit
+asw
+bgsd
+bgst
+bjg
+bjgn
+kntl
+ktl
+kontl
+mmk
+mmkk
+pntk
+jbt
+jmbt
+plr
+ttt
+gblk
+gbk
+tll
+bgo
+dngu
+brgsk
+kmpng
+
+# --- 3. UNSUR SARA, DISKRIMINASI & SEKTARIAN ---
+kafir
+kfr
+sesat
+murtad
+pribumi
+nonpri
+antek
+komunis
+pki
+radikal
+teroris
+cebong
+cbng
+kampret
+kmprt
+kadrun
+kdrn
+buzzerp
+
+# --- 4. JUDI ONLINE, SPAM & PENIPUAN ---
+slot
+gacor
+judi
+judol
+togel
+maxwin
+zeus
+pragmatic
+pinjol
+dana kaget
+transfer ke rekening
+rekening penampung
+wd
+depo
+deposit
+withdraw
+freebet
+link gacor
