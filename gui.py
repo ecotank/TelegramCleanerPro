@@ -11,17 +11,37 @@ from tkinter import messagebox
 
 from telegram_engine import TelegramEngine, BACKUP_DIR
 
-# Theme configuration
+# Theme configuration (Vercel-inspired Light & Dark)
 ctk.set_appearance_mode("Dark")
-ctk.set_default_color_theme("blue")
+_BASE_DIR = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+_THEME_PATH = os.path.join(_BASE_DIR, "vercel_theme.json")
+ctk.set_default_color_theme(_THEME_PATH if os.path.exists(_THEME_PATH) else "blue")
+
+THEME = {
+    "bg": ("#FAFAFA", "#000000"),
+    "surface": ("#FFFFFF", "#0A0A0A"),
+    "subtle": ("#F4F4F5", "#111111"),
+    "border": ("#E4E4E7", "#27272A"),
+    "text": ("#09090B", "#FAFAFA"),
+    "muted": ("#71717A", "#A1A1AA"),
+    "primary_bg": ("#09090B", "#FAFAFA"),
+    "primary_fg": ("#FAFAFA", "#09090B"),
+    "primary_hover": ("#27272A", "#E4E4E7"),
+    "accent": ("#0070F3", "#3291FF"),
+    "success": ("#16A34A", "#22C55E"),
+    "warning": ("#D97706", "#F59E0B"),
+    "danger": ("#DC2626", "#EF4444"),
+    "danger_hover": ("#B91C1C", "#DC2626"),
+}
 
 class TelegramCleanerGUI(ctk.CTk):
     def __init__(self):
         super().__init__()
 
-        self.title("Telegram Cleaner Pro - Ultimate Edition")
+        self.title("Telegram Cleaner Pro")
         self.geometry("1060x780")
         self.minsize(960, 680)
+        self.configure(fg_color=THEME["bg"])
 
         self.engine = TelegramEngine()
         self.loop = asyncio.new_event_loop()
@@ -60,6 +80,15 @@ class TelegramCleanerGUI(ctk.CTk):
 
         threading.Thread(target=_wrapper, daemon=True).start()
 
+    def _toggle_appearance_mode(self):
+        current = ctk.get_appearance_mode()
+        if current == "Dark":
+            ctk.set_appearance_mode("Light")
+            self.btn_theme_toggle.configure(text="Dark Mode")
+        else:
+            ctk.set_appearance_mode("Dark")
+            self.btn_theme_toggle.configure(text="Light Mode")
+
     def _on_error(self, error):
         self.log(f"[ERROR] {error}")
         messagebox.showerror("Terjadi Kesalahan", str(error))
@@ -69,42 +98,79 @@ class TelegramCleanerGUI(ctk.CTk):
         self.grid_rowconfigure(1, weight=1)
 
         # Header Frame
-        header_frame = ctk.CTkFrame(self, height=60, corner_radius=0)
+        header_frame = ctk.CTkFrame(
+            self, height=56, corner_radius=0,
+            fg_color=THEME["surface"], border_width=1, border_color=THEME["border"]
+        )
         header_frame.grid(row=0, column=0, sticky="ew", padx=0, pady=0)
         header_frame.grid_columnconfigure(1, weight=1)
 
         title_lbl = ctk.CTkLabel(
-            header_frame, 
-            text="⚡ Telegram Cleaner Pro (Ultimate)", 
-            font=ctk.CTkFont(size=18, weight="bold")
+            header_frame,
+            text="Telegram Cleaner Pro",
+            font=ctk.CTkFont(size=16, weight="bold"),
+            text_color=THEME["text"]
         )
         title_lbl.grid(row=0, column=0, padx=20, pady=12, sticky="w")
 
         self.user_status_lbl = ctk.CTkLabel(
             header_frame, 
-            text="Status: Memeriksa koneksi...", 
-            font=ctk.CTkFont(size=13)
+            text="● Belum Login", 
+            font=ctk.CTkFont(size=12, weight="bold"),
+            text_color=THEME["danger"]
         )
-        self.user_status_lbl.grid(row=0, column=1, padx=20, pady=12, sticky="e")
+        self.user_status_lbl.grid(row=0, column=1, padx=15, pady=12, sticky="e")
+
+        self.btn_theme_toggle = ctk.CTkButton(
+            header_frame,
+            text="Light Mode",
+            width=96,
+            height=30,
+            corner_radius=6,
+            fg_color="transparent",
+            border_width=1,
+            border_color=THEME["border"],
+            text_color=THEME["text"],
+            hover_color=THEME["subtle"],
+            command=self._toggle_appearance_mode
+        )
+        self.btn_theme_toggle.grid(row=0, column=2, padx=(0, 8), pady=12)
 
         self.btn_refresh_auth = ctk.CTkButton(
-            header_frame, 
-            text="🔄 Reconnect", 
-            width=100, 
+            header_frame,
+            text="Reconnect",
+            width=96,
+            height=30,
+            corner_radius=6,
+            fg_color=THEME["primary_bg"],
+            text_color=THEME["primary_fg"],
+            hover_color=THEME["primary_hover"],
             command=self._check_auth_status
         )
-        self.btn_refresh_auth.grid(row=0, column=2, padx=15, pady=12)
+        self.btn_refresh_auth.grid(row=0, column=3, padx=(0, 20), pady=12)
 
         # Main Tabview (6 Tabs)
-        self.tabview = ctk.CTkTabview(self)
-        self.tabview.grid(row=1, column=0, sticky="nsew", padx=15, pady=(0, 15))
+        self.tabview = ctk.CTkTabview(
+            self,
+            corner_radius=8,
+            fg_color=THEME["surface"],
+            border_width=1,
+            border_color=THEME["border"],
+            segmented_button_fg_color=THEME["subtle"],
+            segmented_button_selected_color=THEME["border"],
+            segmented_button_selected_hover_color=THEME["border"],
+            segmented_button_unselected_color=THEME["subtle"],
+            segmented_button_unselected_hover_color=THEME["border"],
+            text_color=THEME["text"]
+        )
+        self.tabview.grid(row=1, column=0, sticky="nsew", padx=16, pady=14)
 
-        self.tab_cleaner = self.tabview.add("🧹 Pembersih Pesan")
-        self.tab_backup = self.tabview.add("📦 Backup & Ekspor")
-        self.tab_scheduler = self.tabview.add("⏰ Penjadwal Otomatis")
-        self.tab_inactive = self.tabview.add("🚪 Auto-Leave Pasif")
-        self.tab_account = self.tabview.add("👥 Multi-Akun & Pengaturan")
-        self.tab_tutorial = self.tabview.add("📖 Panduan & Tutorial")
+        self.tab_cleaner = self.tabview.add("Pembersih Pesan")
+        self.tab_backup = self.tabview.add("Backup & Ekspor")
+        self.tab_scheduler = self.tabview.add("Penjadwal")
+        self.tab_inactive = self.tabview.add("Auto-Leave")
+        self.tab_account = self.tabview.add("Multi-Akun")
+        self.tab_tutorial = self.tabview.add("Panduan")
 
         self._setup_cleaner_tab()
         self._setup_backup_tab()
@@ -162,7 +228,7 @@ class TelegramCleanerGUI(ctk.CTk):
         self.manual_id_entry = ctk.CTkEntry(manual_id_frame, placeholder_text="Ketik ID manual (misal: -4014810939)")
         self.manual_id_entry.grid(row=0, column=0, sticky="ew", padx=(0, 5))
 
-        self.btn_select_manual = ctk.CTkButton(manual_id_frame, text="Pilih ID", width=90, fg_color="#1F6AA5", command=self._select_manual_id)
+        self.btn_select_manual = ctk.CTkButton(manual_id_frame, text="Pilih ID", width=90, fg_color=THEME["primary_bg"], text_color=THEME["primary_fg"], hover_color=THEME["primary_hover"], command=self._select_manual_id)
         self.btn_select_manual.grid(row=0, column=1)
 
         # Multi-Chat Select All / Deselect All Action Bar
@@ -173,7 +239,7 @@ class TelegramCleanerGUI(ctk.CTk):
         self.btn_multi_none.pack(side="left")
 
         # Scrollable Dialog List
-        self.dialog_scroll_frame = ctk.CTkScrollableFrame(left_frame, label_text="Daftar Obrolan")
+        self.dialog_scroll_frame = ctk.CTkScrollableFrame(left_frame, label_text="Daftar Obrolan", fg_color=THEME["surface"], label_fg_color=THEME["subtle"], label_text_color=THEME["text"])
         self.dialog_scroll_frame.grid(row=4, column=0, sticky="nsew", padx=10, pady=(5, 10))
 
         # Right Column: Cleaning Options & Filters
@@ -181,7 +247,7 @@ class TelegramCleanerGUI(ctk.CTk):
         right_frame.grid(row=0, column=1, sticky="nsew", padx=(5, 5), pady=5)
         right_frame.grid_columnconfigure(0, weight=1)
 
-        self.selected_chat_lbl = ctk.CTkLabel(right_frame, text="Chat Terpilih: [Belum Dipilih]", text_color="#3B8ED0", font=ctk.CTkFont(weight="bold"))
+        self.selected_chat_lbl = ctk.CTkLabel(right_frame, text="Chat Terpilih: [Belum Dipilih]", text_color=THEME["accent"], font=ctk.CTkFont(weight="bold"))
         self.selected_chat_lbl.grid(row=0, column=0, padx=15, pady=(10, 5), sticky="w")
 
         # 1. Pengirim
@@ -211,10 +277,10 @@ class TelegramCleanerGUI(ctk.CTk):
         preset_frame = ctk.CTkFrame(date_box, fg_color="transparent")
         preset_frame.grid(row=2, column=0, columnspan=4, padx=10, pady=(4, 8), sticky="ew")
         
-        ctk.CTkButton(preset_frame, text="2023 - Mar 2025", width=110, height=24, fg_color="#4A5568", command=self._preset_2023_mar2025).pack(side="left", padx=2)
-        ctk.CTkButton(preset_frame, text="30 Hari Terakhir", width=105, height=24, fg_color="#4A5568", command=self._preset_30days).pack(side="left", padx=2)
-        ctk.CTkButton(preset_frame, text="1 Tahun Terakhir", width=105, height=24, fg_color="#4A5568", command=self._preset_1year).pack(side="left", padx=2)
-        ctk.CTkButton(preset_frame, text="Semua Waktu", width=90, height=24, fg_color="#4A5568", command=self._preset_all_time).pack(side="left", padx=2)
+        ctk.CTkButton(preset_frame, text="2023 - Mar 2025", width=110, height=24, fg_color=THEME["subtle"], text_color=THEME["text"], hover_color=THEME["border"], border_width=1, border_color=THEME["border"], command=self._preset_2023_mar2025).pack(side="left", padx=2)
+        ctk.CTkButton(preset_frame, text="30 Hari Terakhir", width=105, height=24, fg_color=THEME["subtle"], text_color=THEME["text"], hover_color=THEME["border"], border_width=1, border_color=THEME["border"], command=self._preset_30days).pack(side="left", padx=2)
+        ctk.CTkButton(preset_frame, text="1 Tahun Terakhir", width=105, height=24, fg_color=THEME["subtle"], text_color=THEME["text"], hover_color=THEME["border"], border_width=1, border_color=THEME["border"], command=self._preset_1year).pack(side="left", padx=2)
+        ctk.CTkButton(preset_frame, text="Semua Waktu", width=90, height=24, fg_color=THEME["subtle"], text_color=THEME["text"], hover_color=THEME["border"], border_width=1, border_color=THEME["border"], command=self._preset_all_time).pack(side="left", padx=2)
 
         # 3. Filter Jenis Media & Tipe Pesan (FITUR 3 & 6)
         media_box = ctk.CTkFrame(right_frame)
@@ -269,14 +335,14 @@ class TelegramCleanerGUI(ctk.CTk):
         wl_row.grid(row=1, column=0, columnspan=2, sticky="ew", padx=10, pady=2)
         
         self.use_wordlist_var = ctk.BooleanVar(value=True)
-        self.chk_use_wordlist = ctk.CTkCheckBox(wl_row, text="📚 Gunakan Kamus Kata (keywords.txt)", variable=self.use_wordlist_var)
+        self.chk_use_wordlist = ctk.CTkCheckBox(wl_row, text="Gunakan Kamus Kata (keywords.txt)", variable=self.use_wordlist_var)
         self.chk_use_wordlist.pack(side="left", padx=(0, 10))
 
-        self.wordlist_count_lbl = ctk.CTkLabel(wl_row, text="(Memuat...)", text_color="#3B8ED0")
+        self.wordlist_count_lbl = ctk.CTkLabel(wl_row, text="(Memuat...)", text_color=THEME["accent"])
         self.wordlist_count_lbl.pack(side="left", padx=5)
 
-        ctk.CTkButton(wl_row, text="✏️ Edit Kamus", width=95, height=24, fg_color="#1F6AA5", command=self._open_wordlist_file).pack(side="right", padx=2)
-        ctk.CTkButton(wl_row, text="🔄 Refresh", width=75, height=24, fg_color="#4A5568", command=self._refresh_wordlist_count).pack(side="right", padx=2)
+        ctk.CTkButton(wl_row, text="Edit Kamus", width=95, height=24, fg_color=THEME["primary_bg"], text_color=THEME["primary_fg"], hover_color=THEME["primary_hover"], command=self._open_wordlist_file).pack(side="right", padx=2)
+        ctk.CTkButton(wl_row, text="Refresh", width=75, height=24, fg_color=THEME["subtle"], text_color=THEME["text"], hover_color=THEME["border"], border_width=1, border_color=THEME["border"], command=self._refresh_wordlist_count).pack(side="right", padx=2)
 
         # Baris 2: Input Kata Kunci Manual Tambahan / Regex
         kw_manual_row = ctk.CTkFrame(extra_box, fg_color="transparent")
@@ -292,7 +358,7 @@ class TelegramCleanerGUI(ctk.CTk):
 
         # Baris 3: Backup Checkbox
         self.backup_before_del_var = ctk.BooleanVar(value=True)
-        self.chk_backup = ctk.CTkCheckBox(extra_box, text="💾 Cadangkan/Backup pesan ke JSON sebelum dihapus", variable=self.backup_before_del_var)
+        self.chk_backup = ctk.CTkCheckBox(extra_box, text="Cadangkan/Backup pesan ke JSON sebelum dihapus", variable=self.backup_before_del_var)
         self.chk_backup.grid(row=3, column=0, columnspan=2, sticky="w", padx=10, pady=(4, 6))
 
         # Action Buttons
@@ -305,9 +371,8 @@ class TelegramCleanerGUI(ctk.CTk):
         self.btn_dry_run = ctk.CTkButton(
             btn_frame, 
             text="🔍 Simulasi (Dry Run)", 
-            fg_color="#E5A93C", 
-            hover_color="#C88E28",
-            text_color="black",
+            fg_color=THEME["subtle"], border_width=1, border_color=THEME["border"], hover_color=THEME["border"],
+            text_color=THEME["text"],
             command=lambda: self._start_clean(dry_run=True)
         )
         self.btn_dry_run.grid(row=0, column=0, padx=4, sticky="ew")
@@ -315,17 +380,15 @@ class TelegramCleanerGUI(ctk.CTk):
         self.btn_execute_clean = ctk.CTkButton(
             btn_frame, 
             text="🗑️ Hapus Pesan", 
-            fg_color="#D9534F", 
-            hover_color="#C9302C",
+            fg_color=THEME["danger"], hover_color=THEME["danger_hover"], text_color="#FFFFFF",
             command=lambda: self._start_clean(dry_run=False)
         )
         self.btn_execute_clean.grid(row=0, column=1, padx=4, sticky="ew")
 
         self.btn_cancel = ctk.CTkButton(
             btn_frame, 
-            text="⏹️ Batal", 
-            fg_color="#555555", 
-            hover_color="#333333",
+            text="Batal", 
+            fg_color="transparent", border_width=1, border_color=THEME["border"], text_color=THEME["text"], hover_color=THEME["subtle"],
             state="disabled",
             command=self._cancel_task
         )
@@ -358,7 +421,7 @@ class TelegramCleanerGUI(ctk.CTk):
         box.grid(row=0, column=0, sticky="ew", padx=20, pady=20)
         box.grid_columnconfigure(1, weight=1)
 
-        ctk.CTkLabel(box, text="📦 Ekspor & Arsip Riwayat Chat", font=ctk.CTkFont(size=16, weight="bold")).grid(row=0, column=0, columnspan=2, padx=15, pady=(15, 10), sticky="w")
+        ctk.CTkLabel(box, text="Ekspor & Arsip Riwayat Chat", font=ctk.CTkFont(size=16, weight="bold")).grid(row=0, column=0, columnspan=2, padx=15, pady=(15, 10), sticky="w")
         ctk.CTkLabel(box, text="Simpan seluruh riwayat pesan dari obrolan yang sedang dipilih ke komputer.").grid(row=1, column=0, columnspan=2, padx=15, pady=(0, 15), sticky="w")
 
         ctk.CTkLabel(box, text="Format Ekspor:").grid(row=2, column=0, padx=15, pady=5, sticky="w")
@@ -371,10 +434,10 @@ class TelegramCleanerGUI(ctk.CTk):
         btn_row = ctk.CTkFrame(box, fg_color="transparent")
         btn_row.grid(row=3, column=0, columnspan=2, padx=15, pady=20, sticky="w")
 
-        self.btn_export_now = ctk.CTkButton(btn_row, text="💾 Ekspor Chat Terpilih Sekarang", fg_color="#28A745", hover_color="#218838", command=self._start_export_chat)
+        self.btn_export_now = ctk.CTkButton(btn_row, text="Ekspor Chat Terpilih Sekarang", fg_color=THEME["primary_bg"], text_color=THEME["primary_fg"], hover_color=THEME["primary_hover"], command=self._start_export_chat)
         self.btn_export_now.pack(side="left", padx=(0, 15))
 
-        self.btn_open_backup_dir = ctk.CTkButton(btn_row, text="📂 Buka Folder Backup", fg_color="#4A5568", command=self._open_backup_folder)
+        self.btn_open_backup_dir = ctk.CTkButton(btn_row, text="Buka Folder Backup", fg_color=THEME["subtle"], text_color=THEME["text"], hover_color=THEME["border"], border_width=1, border_color=THEME["border"], command=self._open_backup_folder)
         self.btn_open_backup_dir.pack(side="left")
 
         self.backup_status_lbl = ctk.CTkLabel(box, text="")
@@ -391,7 +454,7 @@ class TelegramCleanerGUI(ctk.CTk):
         box.grid(row=0, column=0, sticky="ew", padx=20, pady=20)
         box.grid_columnconfigure(1, weight=1)
 
-        ctk.CTkLabel(box, text="⏰ Penjadwal Pembersihan Otomatis (Background)", font=ctk.CTkFont(size=16, weight="bold")).grid(row=0, column=0, columnspan=2, padx=15, pady=(15, 10), sticky="w")
+        ctk.CTkLabel(box, text="Penjadwal Pembersihan Otomatis (Background)", font=ctk.CTkFont(size=16, weight="bold")).grid(row=0, column=0, columnspan=2, padx=15, pady=(15, 10), sticky="w")
         ctk.CTkLabel(box, text="Jalankan pembersihan pesan lama secara otomatis berkala di latar belakang.").grid(row=1, column=0, columnspan=2, padx=15, pady=(0, 15), sticky="w")
 
         ctk.CTkLabel(box, text="Interval Jadwal:").grid(row=2, column=0, padx=15, pady=8, sticky="w")
@@ -405,16 +468,16 @@ class TelegramCleanerGUI(ctk.CTk):
         self.entry_sched_days.grid(row=3, column=1, padx=15, pady=8, sticky="w")
 
         ctk.CTkLabel(box, text="Status Scheduler:").grid(row=4, column=0, padx=15, pady=8, sticky="w")
-        self.sched_status_lbl = ctk.CTkLabel(box, text="🔴 Nonaktif", font=ctk.CTkFont(weight="bold"), text_color="red")
+        self.sched_status_lbl = ctk.CTkLabel(box, text="Nonaktif", font=ctk.CTkFont(weight="bold"), text_color=THEME["danger"])
         self.sched_status_lbl.grid(row=4, column=1, padx=15, pady=8, sticky="w")
 
         btn_row = ctk.CTkFrame(box, fg_color="transparent")
         btn_row.grid(row=5, column=0, columnspan=2, padx=15, pady=20, sticky="w")
 
-        self.btn_start_sched = ctk.CTkButton(btn_row, text="▶️ Mulai Scheduler", fg_color="#28A745", hover_color="#218838", command=self._start_scheduler)
+        self.btn_start_sched = ctk.CTkButton(btn_row, text="Mulai Scheduler", fg_color=THEME["primary_bg"], text_color=THEME["primary_fg"], hover_color=THEME["primary_hover"], command=self._start_scheduler)
         self.btn_start_sched.pack(side="left", padx=(0, 15))
 
-        self.btn_stop_sched = ctk.CTkButton(btn_row, text="⏹️ Hentikan Scheduler", fg_color="#D9534F", hover_color="#C9302C", state="disabled", command=self._stop_scheduler)
+        self.btn_stop_sched = ctk.CTkButton(btn_row, text="Hentikan Scheduler", fg_color=THEME["danger"], hover_color=THEME["danger_hover"], text_color="#FFFFFF", state="disabled", command=self._stop_scheduler)
         self.btn_stop_sched.pack(side="left")
 
     # =========================================================================
@@ -451,12 +514,12 @@ class TelegramCleanerGUI(ctk.CTk):
         self.inactive_count_lbl.pack(side="left", padx=10)
 
         self.btn_leave_selected = ctk.CTkButton(
-            action_bar, text="🚪 Keluar dari Obrolan Terpilih", 
-            fg_color="#D9534F", hover_color="#C9302C", command=self._start_leave_selected
+            action_bar, text="Keluar dari Obrolan Terpilih", 
+            fg_color=THEME["danger"], hover_color=THEME["danger_hover"], text_color="#FFFFFF", command=self._start_leave_selected
         )
         self.btn_leave_selected.pack(side="right")
 
-        self.inactive_scroll_frame = ctk.CTkScrollableFrame(tab, label_text="Daftar Grup / Channel Tidak Aktif")
+        self.inactive_scroll_frame = ctk.CTkScrollableFrame(tab, label_text="Daftar Grup / Channel Tidak Aktif", fg_color=THEME["surface"], label_fg_color=THEME["subtle"], label_text_color=THEME["text"])
         self.inactive_scroll_frame.grid(row=2, column=0, sticky="nsew", padx=10, pady=(0, 10))
 
     # =========================================================================
@@ -471,7 +534,7 @@ class TelegramCleanerGUI(ctk.CTk):
         acc_box.grid(row=0, column=0, sticky="ew", padx=20, pady=15)
         acc_box.grid_columnconfigure(1, weight=1)
 
-        ctk.CTkLabel(acc_box, text="👥 Manajemen Multi-Akun Telegram", font=ctk.CTkFont(size=15, weight="bold")).grid(row=0, column=0, columnspan=2, padx=15, pady=(15, 10), sticky="w")
+        ctk.CTkLabel(acc_box, text="Manajemen Multi-Akun Telegram", font=ctk.CTkFont(size=15, weight="bold")).grid(row=0, column=0, columnspan=2, padx=15, pady=(15, 10), sticky="w")
         
         ctk.CTkLabel(acc_box, text="Akun / Sesi Tersimpan:").grid(row=1, column=0, padx=15, pady=5, sticky="w")
         self.session_menu = ctk.CTkOptionMenu(acc_box, values=["cleaner_session"])
@@ -481,7 +544,7 @@ class TelegramCleanerGUI(ctk.CTk):
         btn_acc_row.grid(row=2, column=0, columnspan=2, padx=15, pady=15, sticky="w")
 
         ctk.CTkButton(btn_acc_row, text="🔁 Ganti ke Akun Ini", command=self._switch_account).pack(side="left", padx=(0, 10))
-        ctk.CTkButton(btn_acc_row, text="➕ Tambah Akun Baru", fg_color="#28A745", hover_color="#218838", command=self._show_add_account_dialog).pack(side="left")
+        ctk.CTkButton(btn_acc_row, text="Tambah Akun Baru", fg_color=THEME["primary_bg"], text_color=THEME["primary_fg"], hover_color=THEME["primary_hover"], command=self._show_add_account_dialog).pack(side="left")
 
         # Credentials Box
         set_frame = ctk.CTkFrame(tab)
@@ -500,7 +563,7 @@ class TelegramCleanerGUI(ctk.CTk):
         self.entry_api_hash.insert(0, self.engine.api_hash or "")
         self.entry_api_hash.grid(row=2, column=1, padx=15, pady=5, sticky="ew")
 
-        ctk.CTkButton(set_frame, text="💾 Simpan Kredensial", command=self._save_credentials).grid(row=3, column=1, padx=15, pady=15, sticky="e")
+        ctk.CTkButton(set_frame, text="Simpan Kredensial", command=self._save_credentials).grid(row=3, column=1, padx=15, pady=15, sticky="e")
 
     # =========================================================================
     # TAB 6: PANDUAN & TUTORIAL LENGKAP PENGGUNAAN
@@ -510,20 +573,20 @@ class TelegramCleanerGUI(ctk.CTk):
         tab.grid_columnconfigure(0, weight=1)
         tab.grid_rowconfigure(0, weight=1)
 
-        scroll = ctk.CTkScrollableFrame(tab, label_text="📖 Panduan Lengkap Penggunaan Telegram Cleaner Pro")
+        scroll = ctk.CTkScrollableFrame(tab, label_text="Panduan Lengkap Penggunaan Telegram Cleaner Pro")
         scroll.grid(row=0, column=0, sticky="nsew", padx=15, pady=15)
         scroll.grid_columnconfigure(0, weight=1)
 
         # Header Card
-        hdr_card = ctk.CTkFrame(scroll, fg_color="#1E293B")
+        hdr_card = ctk.CTkFrame(scroll, fg_color=THEME["subtle"], border_width=1, border_color=THEME["border"])
         hdr_card.pack(fill="x", padx=10, pady=5)
-        ctk.CTkLabel(hdr_card, text="🚀 Selamat Datang di Telegram Cleaner Pro!", font=ctk.CTkFont(size=16, weight="bold"), text_color="#38BDF8").pack(anchor="w", padx=15, pady=(10, 2))
+        ctk.CTkLabel(hdr_card, text="Selamat Datang di Telegram Cleaner Pro!", font=ctk.CTkFont(size=16, weight="bold"), text_color=THEME["text"]).pack(anchor="w", padx=15, pady=(10, 2))
         ctk.CTkLabel(hdr_card, text="Aplikasi ini membantu Anda membersihkan riwayat pesan, memoderasi teks terlarang, backup chat, dan auto-leave grup tidak aktif secara massal.", wraplength=780, justify="left").pack(anchor="w", padx=15, pady=(0, 10))
 
         # Bab 1: API Telegram
         c1 = ctk.CTkFrame(scroll)
         c1.pack(fill="x", padx=10, pady=6)
-        ctk.CTkLabel(c1, text="🔑 Bab 1: Mendapatkan API ID & API Hash (Hanya 1 Kali di Awal)", font=ctk.CTkFont(size=14, weight="bold"), text_color="#FBBF24").pack(anchor="w", padx=15, pady=(10, 5))
+        ctk.CTkLabel(c1, text="Bab 1: Mendapatkan API ID & API Hash (Hanya 1 Kali di Awal)", font=ctk.CTkFont(size=14, weight="bold"), text_color=THEME["text"]).pack(anchor="w", padx=15, pady=(10, 5))
         
         t1 = (
             "Telegram mewajibkan kunci API resmi untuk mengakses riwayat obrolan:\n"
@@ -537,17 +600,17 @@ class TelegramCleanerGUI(ctk.CTk):
         )
         ctk.CTkLabel(c1, text=t1, justify="left", font=ctk.CTkFont(size=12)).pack(anchor="w", padx=15, pady=(0, 8))
         
-        btn_open_web = ctk.CTkButton(c1, text="🌐 Buka my.telegram.org di Browser", width=220, fg_color="#1F6AA5", command=lambda: webbrowser.open("https://my.telegram.org"))
+        btn_open_web = ctk.CTkButton(c1, text="Buka my.telegram.org di Browser", width=220, fg_color=THEME["primary_bg"], text_color=THEME["primary_fg"], hover_color=THEME["primary_hover"], command=lambda: webbrowser.open("https://my.telegram.org"))
         btn_open_web.pack(anchor="w", padx=15, pady=(0, 12))
 
         # Bab 2: Login Akun
         c2 = ctk.CTkFrame(scroll)
         c2.pack(fill="x", padx=10, pady=6)
-        ctk.CTkLabel(c2, text="👥 Bab 2: Menghubungkan Akun Telegram ke Aplikasi", font=ctk.CTkFont(size=14, weight="bold"), text_color="#34D399").pack(anchor="w", padx=15, pady=(10, 5))
+        ctk.CTkLabel(c2, text="Bab 2: Menghubungkan Akun Telegram ke Aplikasi", font=ctk.CTkFont(size=14, weight="bold"), text_color=THEME["text"]).pack(anchor="w", padx=15, pady=(10, 5))
         t2 = (
-            "1. Buka Tab '👥 Multi-Akun & Pengaturan' di aplikasi ini.\n"
-            "2. Masukkan api_id dan api_hash Anda, lalu klik '💾 Simpan Kredensial'.\n"
-            "3. Klik tombol '➕ Tambah Akun Baru'.\n"
+            "1. Buka Tab 'Multi-Akun & Pengaturan' di aplikasi ini.\n"
+            "2. Masukkan api_id dan api_hash Anda, lalu klik 'Simpan Kredensial'.\n"
+            "3. Klik tombol 'Tambah Akun Baru'.\n"
             "4. Masukkan nomor HP Anda (contoh: 08123456789 atau +628123456789) -> Klik 'Kirim Kode OTP'.\n"
             "5. Cek kode OTP yang masuk di aplikasi Telegram Anda -> Ketik kode -> Klik 'Verifikasi & Simpan'.\n"
             "6. Status di pojok kanan atas akan berubah menjadi '🟢 Terhubung: [Nama Anda]'."
@@ -557,9 +620,9 @@ class TelegramCleanerGUI(ctk.CTk):
         # Bab 3: Pembersih Pesan
         c3 = ctk.CTkFrame(scroll)
         c3.pack(fill="x", padx=10, pady=6)
-        ctk.CTkLabel(c3, text="🧹 Bab 3: Cara Membersihkan Pesan Massal", font=ctk.CTkFont(size=14, weight="bold"), text_color="#60A5FA").pack(anchor="w", padx=15, pady=(10, 5))
+        ctk.CTkLabel(c3, text="Bab 3: Cara Membersihkan Pesan Massal", font=ctk.CTkFont(size=14, weight="bold"), text_color=THEME["text"]).pack(anchor="w", padx=15, pady=(10, 5))
         t3 = (
-            "1. Buka Tab '🧹 Pembersih Pesan'.\n"
+            "1. Buka Tab 'Pembersih Pesan'.\n"
             "2. Pilih obrolan dari daftar sebelah kiri (atau aktifkan sakelar 'Multi-Chat' untuk memilih banyak grup sekaligus).\n"
             "3. Atur filter pembersihan:\n"
             "   - Pengirim: Pilih 'Hanya Pesan Saya Sendiri' (Aman & disarankan).\n"
@@ -574,30 +637,30 @@ class TelegramCleanerGUI(ctk.CTk):
         # Bab 4: Kamus Kata
         c4 = ctk.CTkFrame(scroll)
         c4.pack(fill="x", padx=10, pady=6)
-        ctk.CTkLabel(c4, text="📚 Bab 4: Menambah / Mengedit Kamus Kata (Wordlist)", font=ctk.CTkFont(size=14, weight="bold"), text_color="#C084FC").pack(anchor="w", padx=15, pady=(10, 5))
+        ctk.CTkLabel(c4, text="Bab 4: Menambah / Mengedit Kamus Kata (Wordlist)", font=ctk.CTkFont(size=14, weight="bold"), text_color=THEME["text"]).pack(anchor="w", padx=15, pady=(10, 5))
         t4 = (
-            "1. Klik tombol '✏️ Edit Kamus' di Tab Pembersih Pesan.\n"
+            "1. Klik tombol 'Edit Kamus' di Tab Pembersih Pesan.\n"
             "2. File 'keywords.txt' akan otomatis terbuka di Notepad.\n"
             "3. Tambahkan kata kunci baru (1 kata per baris), lalu simpan file (Ctrl + S).\n"
-            "4. Klik tombol '🔄 Refresh' di aplikasi untuk memuat kata-kata baru."
+            "4. Klik tombol 'Refresh' di aplikasi untuk memuat kata-kata baru."
         )
         ctk.CTkLabel(c4, text=t4, justify="left", font=ctk.CTkFont(size=12)).pack(anchor="w", padx=15, pady=(0, 12))
 
         # Bab 5: Backup & Auto-Leave
         c5 = ctk.CTkFrame(scroll)
         c5.pack(fill="x", padx=10, pady=6)
-        ctk.CTkLabel(c5, text="📦 Bab 5: Backup Chat & Keluar Grup Pasif", font=ctk.CTkFont(size=14, weight="bold"), text_color="#F472B6").pack(anchor="w", padx=15, pady=(10, 5))
+        ctk.CTkLabel(c5, text="Bab 5: Backup Chat & Keluar Grup Pasif", font=ctk.CTkFont(size=14, weight="bold"), text_color=THEME["text"]).pack(anchor="w", padx=15, pady=(10, 5))
         t5 = (
-            "- Backup Otomatis: Centang '💾 Cadangkan ke JSON sebelum dihapus' agar riwayat pesan aman terarsip di folder backups/.\n"
-            "- Ekspor Mandiri: Buka Tab '📦 Backup & Ekspor' untuk mencadangkan seluruh chat ke JSON/TXT kapan saja.\n"
-            "- Auto-Leave Grup Mati: Buka Tab '🚪 Auto-Leave Pasif' -> Klik 'Pindai Grup Mati' -> Centang grup yang ingin ditinggalkan -> Klik 'Keluar dari Obrolan Terpilih'."
+            "- Backup Otomatis: Centang 'Cadangkan ke JSON sebelum dihapus' agar riwayat pesan aman terarsip di folder backups/.\n"
+            "- Ekspor Mandiri: Buka Tab 'Backup & Ekspor' untuk mencadangkan seluruh chat ke JSON/TXT kapan saja.\n"
+            "- Auto-Leave Grup Mati: Buka Tab 'Auto-Leave Pasif' -> Klik 'Pindai Grup Mati' -> Centang grup yang ingin ditinggalkan -> Klik 'Keluar dari Obrolan Terpilih'."
         )
         ctk.CTkLabel(c5, text=t5, justify="left", font=ctk.CTkFont(size=12)).pack(anchor="w", padx=15, pady=(0, 12))
 
         # Bab 6: Privasi & Keamanan
-        c6 = ctk.CTkFrame(scroll, fg_color="#1F2937")
+        c6 = ctk.CTkFrame(scroll, fg_color=THEME["subtle"], border_width=1, border_color=THEME["border"])
         c6.pack(fill="x", padx=10, pady=(6, 15))
-        ctk.CTkLabel(c6, text="🔒 Keamanan & Privasi Akun", font=ctk.CTkFont(size=14, weight="bold"), text_color="#E2E8F0").pack(anchor="w", padx=15, pady=(10, 5))
+        ctk.CTkLabel(c6, text="Keamanan & Privasi Akun", font=ctk.CTkFont(size=14, weight="bold"), text_color=THEME["text"]).pack(anchor="w", padx=15, pady=(10, 5))
         t6 = (
             "Kredensial (api_id/api_hash) dan file sesi login (.session) Anda tersimpan 100% secara lokal di komputer ini.\n"
             "Aplikasi tidak pernah mengirim data login ke server pihak ketiga mana pun."
@@ -671,7 +734,7 @@ class TelegramCleanerGUI(ctk.CTk):
         self.multi_chat_checkboxes.clear()
 
         for d in dialogs:
-            chk = ctk.CTkCheckBox(self.dialog_scroll_frame, text=f"{d['name']} ({d['id']}) [{d['type']}]")
+            chk = ctk.CTkCheckBox(self.dialog_scroll_frame, text=f"{d['name']} ({d['id']}) [{d['type']}]", text_color=THEME["text"])
             chk.pack(anchor="w", padx=5, pady=2)
             chk.dialog_item = d
             self.multi_chat_checkboxes.append(chk)
@@ -852,7 +915,7 @@ class TelegramCleanerGUI(ctk.CTk):
             return
 
         fmt = self.export_format_var.get()
-        self.backup_status_lbl.configure(text="Mengekspor riwayat obrolan...", text_color="yellow")
+        self.backup_status_lbl.configure(text="Mengekspor riwayat obrolan...", text_color=THEME["warning"])
         self.btn_export_now.configure(state="disabled")
 
         async def _export():
@@ -874,7 +937,7 @@ class TelegramCleanerGUI(ctk.CTk):
 
         def _done(filepath):
             self.btn_export_now.configure(state="normal")
-            self.backup_status_lbl.configure(text=f"✅ Berhasil diekspor: {filepath}", text_color="green")
+            self.backup_status_lbl.configure(text=f"Berhasil diekspor: {filepath}", text_color=THEME["success"])
             self.log(f"[BACKUP] File tersimpan: {filepath}")
             messagebox.showinfo("Sukses Ekspor", f"Riwayat chat berhasil diekspor ke:\n{filepath}")
 
@@ -899,7 +962,7 @@ class TelegramCleanerGUI(ctk.CTk):
             return
 
         self.scheduler_running = True
-        self.sched_status_lbl.configure(text="🟢 Aktif Berjalan", text_color="green")
+        self.sched_status_lbl.configure(text="🟢 Aktif Berjalan", text_color=THEME["success"])
         self.btn_start_sched.configure(state="disabled")
         self.btn_stop_sched.configure(state="normal")
         self.log(f"[SCHEDULER] Dimulai. Berjalan setiap {interval_hours} jam untuk pesan > {days_old} hari.")
@@ -931,7 +994,7 @@ class TelegramCleanerGUI(ctk.CTk):
 
     def _stop_scheduler(self):
         self.scheduler_running = False
-        self.sched_status_lbl.configure(text="🔴 Nonaktif", text_color="red")
+        self.sched_status_lbl.configure(text="Nonaktif", text_color=THEME["danger"])
         self.btn_start_sched.configure(state="normal")
         self.btn_stop_sched.configure(state="disabled")
         self.log("[SCHEDULER] Dihentikan.")
@@ -1075,10 +1138,10 @@ class TelegramCleanerGUI(ctk.CTk):
             sname = sess_entry.get().strip()
             phone = phone_entry.get().strip()
             if not phone or not sname:
-                status_lbl.configure(text="Nama sesi & Nomor HP wajib diisi!", text_color="red")
+                status_lbl.configure(text="Nama sesi & Nomor HP wajib diisi!", text_color=THEME["danger"])
                 return
             
-            status_lbl.configure(text="Mengirim kode OTP...", text_color="yellow")
+            status_lbl.configure(text="Mengirim kode OTP...", text_color=THEME["warning"])
             
             async def _send():
                 self.engine.session_name = sname
@@ -1086,7 +1149,7 @@ class TelegramCleanerGUI(ctk.CTk):
                 return await self.engine.send_auth_code(phone)
 
             def _done(res):
-                status_lbl.configure(text=f"OTP terkirim ke Telegram {res['phone']}", text_color="green")
+                status_lbl.configure(text=f"OTP terkirim ke Telegram {res['phone']}", text_color=THEME["success"])
                 code_entry.pack(pady=5)
                 pass_entry.pack(pady=5)
                 btn_send_otp.configure(state="disabled")
@@ -1097,28 +1160,28 @@ class TelegramCleanerGUI(ctk.CTk):
         def verify():
             code = code_entry.get().strip()
             pwd = pass_entry.get().strip() or None
-            status_lbl.configure(text="Memverifikasi kode...", text_color="yellow")
+            status_lbl.configure(text="Memverifikasi kode...", text_color=THEME["warning"])
 
             async def _sign_in():
                 return await self.engine.sign_in_with_code(code, pwd)
 
             def _done(res):
                 if res.get("status") == "success":
-                    status_lbl.configure(text="Login Berhasil!", text_color="green")
+                    status_lbl.configure(text="Login Berhasil!", text_color=THEME["success"])
                     login_win.destroy()
                     self._refresh_session_menu()
                     self._check_auth_status()
                 elif res.get("status") == "password_needed":
                     status_lbl.configure(text="Akun dilindungi 2FA. Masukkan Password 2FA!", text_color="orange")
                 else:
-                    status_lbl.configure(text=res.get("message", "Gagal login"), text_color="red")
+                    status_lbl.configure(text=res.get("message", "Gagal login"), text_color=THEME["danger"])
 
             self.run_coro(_sign_in(), _done)
 
         btn_send_otp = ctk.CTkButton(login_win, text="Kirim Kode OTP", command=send_otp)
         btn_send_otp.pack(pady=10)
 
-        btn_verify = ctk.CTkButton(login_win, text="Verifikasi & Simpan Akun", command=verify, state="disabled", fg_color="#28A745", hover_color="#218838")
+        btn_verify = ctk.CTkButton(login_win, text="Verifikasi & Simpan Akun", command=verify, state="disabled", fg_color=THEME["primary_bg"], text_color=THEME["primary_fg"], hover_color=THEME["primary_hover"])
         btn_verify.pack(pady=5)
 
     def _save_credentials(self):
@@ -1141,7 +1204,11 @@ class TelegramCleanerGUI(ctk.CTk):
         self.log_textbox.see("end")
 
     def _check_auth_status(self):
-        self.user_status_lbl.configure(text="Status: Menghubungkan...")
+        session_file = f"{self.engine.session_name}.session"
+        if os.path.exists(session_file):
+            self.user_status_lbl.configure(text="● Sudah Login (Menghubungkan...)", text_color=THEME["warning"])
+        else:
+            self.user_status_lbl.configure(text="● Belum Login", text_color=THEME["danger"])
         
         async def _check():
             is_auth = await self.engine.connect()
@@ -1155,11 +1222,11 @@ class TelegramCleanerGUI(ctk.CTk):
         def _on_done(res):
             self._refresh_session_menu()
             if res.get("auth"):
-                self.user_status_lbl.configure(text=f"🟢 Terhubung: {res['name']}")
+                self.user_status_lbl.configure(text=f"● Terhubung: {res['name']}", text_color=THEME["success"])
                 self.log(f"[OK] Terhubung ke Telegram ({self.engine.session_name}) sebagai {res['name']}")
                 self._load_dialogs()
             else:
-                self.user_status_lbl.configure(text="🔴 Belum Login")
+                self.user_status_lbl.configure(text="● Belum Login", text_color=THEME["danger"])
 
         self.run_coro(_check(), _on_done)
 
@@ -1189,8 +1256,11 @@ class TelegramCleanerGUI(ctk.CTk):
                 self.dialog_scroll_frame,
                 text=f"{d['name']} ({d['id']}) [{d['type']}]",
                 anchor="w",
-                fg_color="#2B2B2B",
-                hover_color="#3A3A3A",
+                fg_color=THEME["subtle"],
+                hover_color=THEME["border"],
+                text_color=THEME["text"],
+                border_width=1,
+                border_color=THEME["border"],
                 command=lambda dlg=d: self._select_dialog(dlg)
             )
             item_btn.pack(fill="x", padx=5, pady=2)

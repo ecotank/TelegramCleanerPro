@@ -513,17 +513,32 @@ class TelegramEngine:
         return inactive_list
 
     async def leave_dialog(self, entity: Any) -> bool:
-        try:
-            if isinstance(entity, Channel):
-                await self.client(LeaveChannelRequest(entity))
-                return True
-            elif isinstance(entity, Chat):
-                me = await self.client.get_me()
-                await self.client(DeleteChatUserRequest(chat_id=entity.id, user_id=me.id))
-                return True
-            return False
-        except Exception:
-            return False
+        for attempt in range(2):
+            try:
+                if isinstance(entity, Channel):
+                    try:
+                        await self.client(LeaveChannelRequest(entity))
+                    except Exception:
+                        pass
+                    await self.client.delete_dialog(entity)
+                    return True
+                elif isinstance(entity, Chat):
+                    me = await self.client.get_me()
+                    try:
+                        await self.client(DeleteChatUserRequest(chat_id=entity.id, user_id=me.id))
+                    except Exception:
+                        pass
+                    await self.client.delete_dialog(entity)
+                    return True
+                return False
+            except FloodWaitError as e:
+                if attempt == 0:
+                    await asyncio.sleep(e.seconds + 1)
+                    continue
+                return False
+            except Exception:
+                return False
+        return False
 
     async def leave_multiple_dialogs(
         self,

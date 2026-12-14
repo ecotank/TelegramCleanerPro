@@ -4,8 +4,8 @@ echo ===================================================
 echo     Memulai Telegram Cleaner Pro (Ultimate)
 echo ===================================================
 echo Memeriksa dependensi...
-pip install -r requirements.txt
+py -3.14 -m pip install -r requirements.txt
 cls
 echo Menjalankan aplikasi...
-python gui.py
+py -3.14 gui.py
 pause
